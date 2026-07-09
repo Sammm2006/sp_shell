@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include <unistd.h> 
 #include <sys/wait.h> 
+#include <string.h> 
 
 #define RST   "\033[0m"
 #define R       "\033[31m"   // Red
@@ -13,5 +14,7 @@
 #define B       "\033[34m"   // Blue
 #define C       "\033[36m"   // Cyan
 #define W       "\033[37m"   // White
+
+void Getcwd(char* buf, size_t size);
 
 #endif

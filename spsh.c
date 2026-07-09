@@ -6,9 +6,9 @@ char *cell_read_line(void)
     size_t bufsize;
     char cwd[BUFSIZ];
 
-    getcwd(cwd, sizeof(cwd));
+    Getcwd(cwd, sizeof(cwd));
 
-    printf(G "%s $> ", cwd);
+    printf(G "%s $> " RST, cwd);
 
     if(getline(&buf, &bufsize, stdin) == -1)
     {
