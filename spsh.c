@@ -14,21 +14,22 @@ char *cell_read_line(void)
     {
         buf = NULL;
         if(feof(stdin))
-            printf(R "[EOF]" RST); 
+            printf(R "[EOF]\n" RST); 
         else
-            printf(R "GetLine Failed!" RST);
+            printf(R "GetLine Failed!\n" RST);
     }
     
     return buf;
 }
 
-int main(int ac, char **av)
+int main()
 {
-    while(0xCE77)
+    char *line;
+
+    while(line = cell_read_line())
     {
-        char *line;
         //get line
-        line = cell_read_line();
+        
         printf("%s\n", line);
 
         //get tokens
