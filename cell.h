@@ -6,4 +6,12 @@
 #include <unistd.h> 
 #include <sys/wait.h> 
 
+#define RST   "\033[0m"
+#define R       "\033[31m"   // Red
+#define G       "\033[32m"   // Green
+#define Y       "\033[33m"   // Yellow
+#define B       "\033[34m"   // Blue
+#define C       "\033[36m"   // Cyan
+#define W       "\033[37m"   // White
+
 #endif

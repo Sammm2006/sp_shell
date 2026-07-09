@@ -1,14 +1,38 @@
 #include "cell.h"
 
+char *cell_read_line(void)
+{
+    char *buf;
+    size_t bufsize;
+    char cwd[BUFSIZ];
+
+    getcwd(cwd, sizeof(cwd));
+
+    printf(G "%s $> ", cwd);
+
+    if(getline(&buf, &bufsize, stdin) == -1)
+    {
+        buf = NULL;
+        if(feof(stdin))
+            printf(R "[EOF]" RST); 
+        else
+            printf(R "GetLine Failed!" RST);
+    }
+    
+    return buf;
+}
+
 int main(int ac, char **av)
 {
-    (void)ac;
-    int status;
+    while(0xCE77)
+    {
+        char *line;
+        //get line
+        line = cell_read_line();
+        printf("%s\n", line);
 
-    if(fork()==0)
-        execvp(av[1], av+1);
+        //get tokens
 
-    wait(&status);
-
-    return EXIT_SUCCESS; 
+        //execute 
+    }
 }
