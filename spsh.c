@@ -1,12 +1,19 @@
 #include "cell.h"
 
-void detect_buildins(char** args)
-{
-    if(strcmp(args[0], "cd") == 0)
+int detect_buildins(char** args)
+{   if(args[0]!=NULL)
     {
-        spsh_cd(args);
+        if(strcmp(args[0], "cd") == 0)
+        {
+            spsh_cd(args);
+        }
+        if(strcmp(args[0], "exit") == 0)
+        {
+            return spsh_exit();
+        }
     }
 
+    return -1; //not a build in
 }
 
 char **cell_split_line(char* line)
@@ -51,6 +58,8 @@ char *cell_read_line(void)
             printf(R "[EOF]\n" RST); 
         else
             printf(R "GetLine Failed!\n" RST);
+
+        return NULL;
     }
     
     return buf;
@@ -60,6 +69,7 @@ int main()
 {
     char *line;
     char **args;
+    int status = 1; //running
 
     printBanner();
 
@@ -70,9 +80,12 @@ int main()
         for(int i = 0; args[i]; i++)
             printf("%s\n", args[i]);
         
-        detect_buildins(args);
+        status = detect_buildins(args);
 
         free(line);
         free(args);
+
+        if(status == 0)
+            break;
     }
 }

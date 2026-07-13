@@ -35,3 +35,8 @@ int spsh_cd(char** args)
 
     return 1;
 }
+
+int spsh_exit()
+{
+    return 0;
+}
