@@ -36,6 +36,16 @@ int spsh_cd(char** args)
     return 1;
 }
 
+int spsh_echo(char** args)
+{
+    for(int i = 1; args[i]; i++)
+        printf("%s ", args[i]);
+
+    printf("\n");
+
+    return 1;
+}
+
 int spsh_exit()
 {
     return 0;

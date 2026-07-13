@@ -1,15 +1,29 @@
 #include "cell.h"
 
+void cell_launch(char** args)
+{
+    if(fork() == 0)
+    {
+        execvp(args[0], args);
+    } else {
+        wait(0);
+    }
+}
+
 int detect_buildins(char** args)
 {   if(args[0]!=NULL)
     {
         if(strcmp(args[0], "cd") == 0)
         {
-            spsh_cd(args);
+            return spsh_cd(args);
         }
         if(strcmp(args[0], "exit") == 0)
         {
             return spsh_exit();
+        }
+        if(strcmp(args[0], "echo") == 0)
+        {
+            return spsh_echo(args);
         }
     }
 
@@ -77,10 +91,9 @@ int main()
     {
         args = cell_split_line(line);
         
-        for(int i = 0; args[i]; i++)
-            printf("%s\n", args[i]);
-        
         status = detect_buildins(args);
+
+        cell_launch(args);
 
         free(line);
         free(args);

@@ -21,4 +21,7 @@ void Getcwd(char* buf, size_t size);
 void printBanner();
 int spsh_cd(char** args);
 int spsh_exit();
+int spsh_echo(char** agrs);
+int spsh_pwd(char** args);
+
 #endif
