@@ -93,7 +93,8 @@ int main()
         
         status = detect_buildins(args);
 
-        cell_launch(args);
+        if(status == 1)
+            cell_launch(args);
 
         free(line);
         free(args);
