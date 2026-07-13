@@ -6,6 +6,7 @@
 #include <unistd.h> 
 #include <sys/wait.h> 
 #include <string.h> 
+#include <errno.h>
 
 #define RST   "\033[0m"
 #define R       "\033[31m"   // Red
