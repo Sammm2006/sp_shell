@@ -14,7 +14,9 @@
 #define B       "\033[34m"   // Blue
 #define C       "\033[36m"   // Cyan
 #define W       "\033[37m"   // White
+#define DEL " \t\n"
 
 void Getcwd(char* buf, size_t size);
-
+void printBanner();
+int spsh_cd(char** args);
 #endif
