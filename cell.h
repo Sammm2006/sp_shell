@@ -7,6 +7,8 @@
 #include <sys/wait.h> 
 #include <string.h> 
 #include <errno.h>
+#include <fcntl.h>
+
 
 #define RST   "\033[0m"
 #define R       "\033[31m"   // Red
@@ -23,5 +25,7 @@ int spsh_cd(char** args);
 int spsh_exit();
 int spsh_echo(char** agrs);
 int spsh_pwd(char** args);
+void cell_launch(char** args);
+void spsh_redirection(char** args);
 
 #endif

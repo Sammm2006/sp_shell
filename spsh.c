@@ -25,6 +25,13 @@ int detect_buildins(char** args)
         {
             return spsh_echo(args);
         }
+
+        for(int i = 0; args[i]; i++){
+            if(strcmp(args[i], "<") == 0 || strcmp(args[i], ">") == 0 || strcmp(args[i], ">>") == 0){
+                spsh_redirection(args);
+                return 1;
+            }
+        }
     }
 
     return -1; //not a build in
@@ -93,7 +100,7 @@ int main()
         
         status = detect_buildins(args);
 
-        if(status == 1)
+        if(status == -1)
             cell_launch(args);
 
         free(line);
