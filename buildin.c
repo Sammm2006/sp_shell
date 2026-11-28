@@ -1,37 +1,51 @@
 #include "cell.h"
 
+static void cd_error(const char* path)
+{
+    switch (errno) {
+        case ENOENT:
+            fprintf(stderr, "cd: %s: no such directory\n", path);
+            break;
+        case ENOTDIR:
+            fprintf(stderr, "cd: %s: not a directory\n", path);
+            break;
+        case EACCES:
+            fprintf(stderr, "cd: %s: permission denied\n", path);
+            break;
+        default:
+            fprintf(stderr, "cd: %s: %s\n", path, strerror(errno));
+    }
+}
+
 int spsh_cd(char** args)
 {
-    if (args[1] == NULL) 
+    const char *target = args[1];
+    char oldpwd[PATH_MAX];
+    char newpwd[PATH_MAX];
+
+    if (target == NULL)
     {
-        char *home = getenv("HOME");
-        if (home == NULL) 
+        target = getenv("HOME");
+        if (target == NULL)
         {
             fprintf(stderr, "cd: HOME not set\n");
             return 1;
         }
-        if (chdir(home) != 0)
-        {
-            perror("cd");
-        }
-    } else {
-        if (chdir(args[1]) != 0)
-        {
-            switch (errno) {
-                case ENOENT:
-                    fprintf(stderr, "cd: %s: no such directory\n", args[1]);
-                    break;
-                case ENOTDIR:
-                    fprintf(stderr, "cd: %s: not a directory\n", args[1]);
-                    break;
-                case EACCES:
-                    fprintf(stderr, "cd: %s: permission denied\n", args[1]);
-                    break;
-                default:
-                    fprintf(stderr, "cd: %s: %s\n", args[1], strerror(errno));
-            }
-        }     
     }
+
+    if (getcwd(oldpwd, sizeof(oldpwd)) == NULL)
+        oldpwd[0] = '\0';
+
+    if (chdir(target) != 0)
+    {
+        cd_error(target);
+        return 1;
+    }
+
+    if (oldpwd[0] != '\0')
+        setenv("OLDPWD", oldpwd, 1);
+    if (getcwd(newpwd, sizeof(newpwd)) != NULL)
+        setenv("PWD", newpwd, 1);
 
     return 1;
 }
@@ -39,62 +53,104 @@ int spsh_cd(char** args)
 int spsh_echo(char** args)
 {
     for(int i = 1; args[i]; i++)
-        printf("%s ", args[i]);
+    {
+        if(i > 1)
+            putchar(' ');
+        fputs(args[i], stdout);
+    }
 
-    printf("\n");
+    putchar('\n');
 
     return 1;
 }
 
-void spsh_redirection(char** args)
+int spsh_pwd(char** args)
 {
-    char *clean_args[20];
+    (void)args;
+    char cwd[PATH_MAX];
+
+    if(getcwd(cwd, sizeof(cwd)) == NULL)
+        perror("pwd");
+    else
+        printf("%s\n", cwd);
+
+    return 1;
+}
+
+/*
+ * Pulls <, > and >> out of args (compacting args in place) and records the files in r.
+ * Returns 0 on success, -1 on a syntax error (missing filename).
+ */
+int parse_redirection(char** args, redir_t* r)
+{
     int j = 0;
-    char *infile = NULL, *outfile = NULL;
-    int append = 0;
 
-    for (int i = 0; args[i] != NULL; i++) 
+    r->infile = NULL;
+    r->outfile = NULL;
+    r->append = 0;
+
+    for (int i = 0; args[i] != NULL; i++)
     {
-        if (strcmp(args[i], ">") == 0) 
+        int is_out = strcmp(args[i], ">") == 0;
+        int is_app = strcmp(args[i], ">>") == 0;
+        int is_in  = strcmp(args[i], "<") == 0;
+
+        if (!is_out && !is_app && !is_in)
         {
-            outfile = args[++i]; 
-            append = 0;
-        } else if (strcmp(args[i], ">>") == 0) 
+            args[j++] = args[i];
+            continue;
+        }
+
+        if (args[i + 1] == NULL)
         {
-            outfile = args[++i];
-            append = 1;
-        } else if (strcmp(args[i], "<") == 0) 
+            fprintf(stderr, "spsh: syntax error: expected filename after '%s'\n", args[i]);
+            args[j] = NULL;
+            return -1;
+        }
+
+        if (is_in)
         {
-            infile = args[++i];
-        } else 
+            r->infile = args[++i];
+        } else
         {
-            clean_args[j++] = args[i]; 
+            r->outfile = args[++i];
+            r->append = is_app;
         }
     }
-    clean_args[j] = NULL;
+    args[j] = NULL;
 
-    if(fork() == 0)
+    return 0;
+}
+
+/* Opens the files in r and dup2's them onto stdin/stdout. Returns 0 on success, -1 on error. */
+int apply_redirection(const redir_t* r)
+{
+    if(r->infile != NULL)
     {
-        if(outfile != NULL)
+        int fd = open(r->infile, O_RDONLY);
+        if(fd == -1)
         {
-            int flags = O_WRONLY | O_CREAT | (append ? O_APPEND : O_TRUNC);
-            int fd = open(outfile, flags, 0644);
-            dup2(fd, STDOUT_FILENO);
-            close(fd);
+            fprintf(stderr, "spsh: %s: %s\n", r->infile, strerror(errno));
+            return -1;
         }
-
-        if(infile != NULL)
-        {
-            int fd = open(infile, O_RDONLY);
-            dup2(fd, STDIN_FILENO);
-            close(fd);
-        }
-
-        execvp(clean_args[0], clean_args);
-        _exit(127);
-    } else {
-        wait(0);
+        dup2(fd, STDIN_FILENO);
+        close(fd);
     }
+
+    if(r->outfile != NULL)
+    {
+        int flags = O_WRONLY | O_CREAT | (r->append ? O_APPEND : O_TRUNC);
+        int fd = open(r->outfile, flags, 0644);
+        if(fd == -1)
+        {
+            fprintf(stderr, "spsh: %s: %s\n", r->outfile, strerror(errno));
+            return -1;
+        }
+        dup2(fd, STDOUT_FILENO);
+        close(fd);
+    }
+
+    return 0;
 }
 
 int spsh_exit()
