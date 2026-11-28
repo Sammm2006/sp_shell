@@ -1,3 +1,4 @@
 spsh
 *.o
 out.txt
+.vscode/
