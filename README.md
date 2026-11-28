@@ -10,7 +10,7 @@ A small Unix shell in C, written to find out how a shell actually works.
 
 Build with `make`, run with `./spsh`.
 
-## Status: done
+## Status: done (hope to work on limitations in the future)
 
 The goal was to understand how a shell works, and it got there: it runs programs, has a few built-ins and handles redirection.
 
